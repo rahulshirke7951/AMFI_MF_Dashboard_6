@@ -257,11 +257,45 @@ st.sidebar.markdown("<div style='font-size:0.62rem;color:#94A3B8;letter-spacing:
 FILTER_KEYS = ["filtered_df","gf_cat1","gf_cat2","gf_cat3","gf_amc","gf_plan","gf_option","gf_search"]
 
 src_mode = st.sidebar.radio(
-    "Source mode", ["🌐 GitHub URL", "📁 Upload Excel"],
+    "Source mode", ["🔐 Google Drive", "🌐 GitHub URL", "📁 Upload Excel"],
     horizontal=True, label_visibility="collapsed", key="src_mode"
 )
 
-if src_mode == "🌐 GitHub URL":
+if src_mode == "🔐 Google Drive":
+    drive_config = st.secrets.get("amfi_drive", {})
+    drive_endpoint = str(drive_config.get("web_app_url", "")).strip()
+    drive_token = str(drive_config.get("token", "")).strip()
+    if not drive_endpoint or not drive_token:
+        st.sidebar.warning(
+            "Google Drive is not configured yet. Add the [amfi_drive] secrets "
+            "after the endpoint update is reviewed and deployed."
+        )
+    col_drive_load, col_drive_clear = st.sidebar.columns([3, 1])
+    with col_drive_load:
+        drive_load = st.button("🔄 Load / Refresh", use_container_width=True, key="load_drive_btn",
+                               disabled=not (drive_endpoint and drive_token))
+    with col_drive_clear:
+        drive_clear = st.button("🗑️", use_container_width=True, key="clear_drive_btn")
+    if drive_clear:
+        for k in ["df", "stale_df", "data_loaded", "data_source"] + FILTER_KEYS:
+            st.session_state.pop(k, None)
+        st.rerun()
+    if drive_load:
+        from utils.loader import load_from_drive
+        with st.spinner("Securely loading workbook from Google Drive..."):
+            df_loaded, stale_loaded = load_from_drive(drive_endpoint, drive_token)
+        if df_loaded is not None and not df_loaded.empty:
+            st.session_state["df"] = df_loaded
+            st.session_state["stale_df"] = stale_loaded
+            st.session_state["data_loaded"] = True
+            st.session_state["data_source"] = "Google Drive"
+            for k in FILTER_KEYS:
+                st.session_state.pop(k, None)
+            st.rerun()
+        else:
+            st.sidebar.error("Google Drive workbook could not be loaded.")
+
+elif src_mode == "🌐 GitHub URL":
     gh_url = st.sidebar.text_input(
         "GitHub Raw URL",
         value=st.session_state.get("gh_url_saved", _default_url),
