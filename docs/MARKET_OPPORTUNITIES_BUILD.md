@@ -38,3 +38,20 @@ These are initial screening labels only, not investment recommendations. Validat
 ## Privacy and deployment gate
 
 The current repository visibility is public. The Market Opportunities page uses market-wide mutual-fund data and does not require personal holdings. However, this project is intended as a personal research workbench. Before any deployment, confirm the app's access controls and hosting visibility. Do not add personal portfolio holdings, private exports, API tokens, or other secrets to this public repository. Portfolio Health must not be deployed here until a private access model is confirmed.
+
+
+## Google Drive workbook connection (prepared, not deployed)
+
+The dashboard now has a Google Drive source option. It calls the authenticated Apps Script endpoint to download `dashboard_data.xlsx`, verifies the response byte count and XLSX ZIP integrity, and then reads the `Active_Analytics` sheet.
+
+After the matching Apps Script version is reviewed and deployed, configure Streamlit secrets in the hosting app (never in GitHub files):
+
+```toml
+[amfi_drive]
+web_app_url = "YOUR_EXISTING_APPS_SCRIPT_WEB_APP_URL"
+token = "YOUR_EXISTING_PRIVATE_TOKEN"
+```
+
+The dashboard loader expects these exact secret keys: `amfi_drive.web_app_url` and `amfi_drive.token`.
+
+Do not paste the URL/token into chat or commit them. Until the endpoint is updated and the secrets are configured, the Google Drive source option remains unavailable; GitHub URL and manual Excel upload remain as fallback sources.
