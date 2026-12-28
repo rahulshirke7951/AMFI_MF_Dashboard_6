@@ -55,3 +55,14 @@ token = "YOUR_EXISTING_PRIVATE_TOKEN"
 The dashboard loader expects these exact secret keys: `amfi_drive.web_app_url` and `amfi_drive.token`.
 
 Do not paste the URL/token into chat or commit them. Until the endpoint is updated and the secrets are configured, the Google Drive source option remains unavailable; GitHub URL and manual Excel upload remain as fallback sources.
+
+
+## Workbook contract checked against the DataXL builder
+
+The current DataXL builder writes:
+- `Active_Analytics` — active schemes, including scheme code/name, AMC, category, latest NAV/date, status and configured return periods.
+- `Full_Audit_Trail` — latest NAV/date and active/stale status for the audit view.
+
+The configured return periods include 365, 730 and 1095 days, so the V1 page's required `return_365d` and `return_1095d` fields are produced. The builder also creates `scheme_name`, `amc_name`, `scheme_category`, `cat_level_1`, `cat_level_2`, `cat_level_3`, `plan_type` and `option_type`. The loader re-parses category fields and normalizes numeric return columns.
+
+This is a source-code/schema verification only. It is not yet a live workbook download or a visual validation against a newly generated production workbook.
