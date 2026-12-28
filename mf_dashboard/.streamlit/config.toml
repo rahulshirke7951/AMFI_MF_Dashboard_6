@@ -10,4 +10,4 @@ enableCORS = false
 enableXsrfProtection = false
 
 [custom]
-default_data_url = "https://raw.githubusercontent.com/rahulshirke7951/amfi-analytics-engine/main/output/dashboard_data.xlsx"
+default_data_url = ""
