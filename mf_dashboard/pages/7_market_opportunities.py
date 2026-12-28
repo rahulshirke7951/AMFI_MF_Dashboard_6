@@ -91,8 +91,15 @@ def show():
              median_1y=("return_365d", "median"),
              median_3y=("return_1095d", "median"),
              positive_1y=("return_365d", lambda s: (s > 0).mean() * 100))
-        .reset_index().sort_values("median_1y", ascending=False)
+        .reset_index()
     )
+    # Keep the category landscape comparable: tiny peer groups and unknown
+    # classifications remain visible in the scheme list, but not as ranked
+    # category-level results.
+    category = category[
+        (category["schemes"] >= 5)
+        & category["peer_group"].astype(str).str.strip().str.lower().ne("unknown category")
+    ].sort_values("median_1y", ascending=False)
     strong = int(source["research_signal"].eq("Strong research candidate").sum())
     weak = int(source["research_signal"].eq("Weak — low priority").sum())
     review = int(source["research_signal"].isin([
@@ -117,7 +124,7 @@ def show():
     )
     with category_tab:
         st.markdown("### Which categories are showing strength?")
-        st.caption("Ranked by median 1-year return. Hover over a bar for 3-year return and breadth.")
+        st.caption("Ranked by median 1-year return. Only categories with at least 5 schemes and a known classification are shown; smaller groups remain in the fund research list. Hover over a bar for 3-year return and breadth.")
         if not category.empty:
             chart_data = category.head(20).sort_values("median_1y", ascending=True)
             fig = px.bar(
