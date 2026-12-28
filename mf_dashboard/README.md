@@ -1,6 +1,6 @@
 # 📊 MF Intelligence Dashboard
 
-Institutional-grade Mutual Fund analytics · Streamlit · Dark theme
+Mutual Fund analytics · Streamlit · Modern light workspace
 
 ---
 
@@ -19,7 +19,8 @@ mf_dashboard/
 │   ├── 3_long_term.py            # 1Y / 2Y / 3Y / CAGR returns
 │   ├── 4_screener.py             # Advanced screener + scheme deep dive
 │   ├── 5_watchlist.py            # Multiple watchlists via JSON
-│   └── 6_audit.py                # Data freshness + stale schemes
+│   ├── 6_audit.py                # Data freshness + stale schemes
+│   └── 7_market_opportunities.py # Market-wide research shortlist
 └── watchlists/
     └── sample_watchlist.json     # Reference JSON format
 ```
@@ -30,27 +31,32 @@ mf_dashboard/
 
 ```bash
 pip install -r requirements.txt
-streamlit run app.py
+streamlit run mf_dashboard/app.py
 ```
 
 ---
 
 ## ☁️ Deploy on Streamlit Cloud
 
-1. Push this folder to a GitHub repo
+1. Keep the `mf_dashboard/` folder in the repository
 2. Go to [share.streamlit.io](https://share.streamlit.io)
-3. New app → select repo → Main file: `app.py`
+3. New app → select repo and branch → Main file: `mf_dashboard/app.py`
 4. Deploy 🚀
 
 ---
 
 ## 📂 Data Sources
 
-### Option A — Upload Excel
+### Option A — Google Drive (authenticated)
+- Select **Google Drive** in the sidebar to download `dashboard_data.xlsx` through the authenticated Apps Script endpoint.
+- Configure `amfi_drive.web_app_url` and `amfi_drive.token` in Streamlit secrets; never commit the token.
+- The loader verifies the response size and Excel ZIP integrity before reading the workbook.
+
+### Option B — Upload Excel
 - Upload `output/dashboard_data.xlsx` directly in the sidebar
 - Auto-reads `Active_Analytics` and `Full_Audit_Trail` sheets
 
-### Option B — GitHub URL
+### Option C — GitHub URL
 - Paste raw URL to your `dashboard_data.xlsx` in the sidebar
 - Example: `https://raw.githubusercontent.com/rahulshirke7951/mf-data-pipeline/main/output/dashboard_data.xlsx`
 - Cached for 30 minutes per session
@@ -97,6 +103,8 @@ The dashboard auto-detects which return columns are present.
 
 ## 📊 Pages Summary
 
+Market Opportunities is a separate market-wide research page. It intentionally does not inherit the general sidebar filters and does not make buy/sell recommendations. Portfolio Health is a separate future workstream.
+
 | Page | What it shows |
 |------|--------------|
 | 🏠 Overview | KPIs, category heatmap, AMC leaderboard |
@@ -105,3 +113,4 @@ The dashboard auto-detects which return columns are present.
 | 🔍 Screener | Filter + threshold + per-scheme deep dive + peer rank |
 | ⭐ Watchlists | JSON watchlists · multi-period compare · scheme detail |
 | 📋 Audit | NAV date distribution · stale schemes · data health |
+| 🎯 Market Opportunities | Open-ended Growth scheme universe · category pulse · transparent 1Y/3Y research signals |

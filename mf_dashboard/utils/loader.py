@@ -129,6 +129,26 @@ def load_excel(file) -> tuple[pd.DataFrame, pd.DataFrame]:
     xl       = pd.ExcelFile(file)
     df       = pd.read_excel(xl, sheet_name="Active_Analytics")
     df       = _enrich(df)
+    # Optional V2 sheet: older workbooks remain fully compatible.
+    if "Risk_Consistency" in xl.sheet_names and "scheme_code" in df.columns:
+        risk = pd.read_excel(xl, sheet_name="Risk_Consistency")
+        if "scheme_code" in risk.columns:
+            risk = risk.drop_duplicates("scheme_code", keep="last")
+            risk_columns = [
+                "scheme_code", "risk_data_start_date", "risk_data_end_date",
+                "weekly_return_observations", "volatility_1y_pct",
+                "drawdown_3y_pct", "rolling_1y_windows",
+                "rolling_1y_positive_pct", "rolling_1y_worst_pct",
+                "risk_metric_status",
+            ]
+            available = [col for col in risk_columns if col in risk.columns]
+            df = df.merge(risk[available], on="scheme_code", how="left")
+            for col in [
+                "volatility_1y_pct", "drawdown_3y_pct",
+                "rolling_1y_positive_pct", "rolling_1y_worst_pct",
+            ]:
+                if col in df.columns:
+                    df[col] = pd.to_numeric(df[col], errors="coerce")
     stale_df = pd.DataFrame()
     if "Full_Audit_Trail" in xl.sheet_names:
         audit    = pd.read_excel(xl, sheet_name="Full_Audit_Trail")
@@ -145,4 +165,51 @@ def load_from_github(url: str) -> tuple[pd.DataFrame | None, pd.DataFrame]:
         return load_excel(io.BytesIO(resp.content))
     except Exception as e:
         st.error(f"GitHub load failed: {e}")
+        return None, pd.DataFrame()
+
+import base64
+import zipfile
+
+
+@st.cache_data(ttl=1800, show_spinner=False)
+def load_from_drive(endpoint: str, token: str) -> tuple[pd.DataFrame | None, pd.DataFrame]:
+    """Download and validate dashboard_data.xlsx through the authenticated Apps Script endpoint."""
+    try:
+        if not endpoint or not token:
+            raise RuntimeError("Google Drive connection is not configured in Streamlit secrets.")
+
+        response = requests.post(
+            endpoint,
+            json={"action": "download", "token": token, "filename": "dashboard_data.xlsx"},
+            timeout=(30, 180),
+        )
+        response.raise_for_status()
+        payload = response.json()
+
+        if not payload.get("ok"):
+            raise RuntimeError("Google Drive download failed: " + str(payload.get("error", "Unknown error")))
+        if payload.get("filename") != "dashboard_data.xlsx" or not payload.get("contentBase64"):
+            raise RuntimeError("Google Drive response did not contain dashboard_data.xlsx.")
+
+        raw = base64.b64decode(payload["contentBase64"], validate=True)
+        expected_size = int(payload.get("sizeBytes", -1))
+        if expected_size != len(raw) or len(raw) < 100:
+            raise RuntimeError("Downloaded workbook size verification failed.")
+
+        workbook = io.BytesIO(raw)
+        if not zipfile.is_zipfile(workbook):
+            raise RuntimeError("Downloaded file is not a valid Excel workbook.")
+        workbook.seek(0)
+        with zipfile.ZipFile(workbook) as archive:
+            bad_member = archive.testzip()
+            if bad_member:
+                raise RuntimeError("Excel workbook integrity check failed: " + bad_member)
+
+        workbook.seek(0)
+        df, stale_df = load_excel(workbook)
+        if df.empty:
+            raise RuntimeError("The Active_Analytics sheet contains no rows.")
+        return df, stale_df
+    except Exception as exc:
+        st.error(f"Google Drive load failed: {exc}")
         return None, pd.DataFrame()
