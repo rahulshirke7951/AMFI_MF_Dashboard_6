@@ -6,7 +6,6 @@ They compare schemes with peers in the same AMFI sub-category.
 import os
 import sys
 
-import numpy as np
 import pandas as pd
 import plotly.express as px
 import streamlit as st
@@ -43,7 +42,8 @@ def show():
         st.info("Load the integrated dashboard workbook from the sidebar to view market opportunities.")
         return
 
-    source = st.session_state.get("filtered_df", st.session_state["df"]).copy()
+    # Market-wide screening must not inherit the sidebar filters used by other pages.
+    source = st.session_state["df"].copy()
     required = {"scheme_name", "cat_level_3", "return_365d", "return_1095d"}
     missing = sorted(required.difference(source.columns))
     if missing:
@@ -108,6 +108,7 @@ def show():
     k3.metric("Strong research candidates", f"{strong_count:,}")
     k4.metric("Need closer review", f"{weak_count + mixed_count:,}")
     st.caption(
+        "This page scans the full loaded market universe; the general sidebar filters do not narrow it. "
         "Initial screening only: these flags use 1Y/3Y returns and category-relative percentiles. "
         "They do not yet include risk, rolling-return consistency, expenses, manager changes or personal suitability."
     )
