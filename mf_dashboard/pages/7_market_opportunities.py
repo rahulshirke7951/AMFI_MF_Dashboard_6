@@ -171,13 +171,20 @@ def show():
         candidates = candidates.sort_values("peer_1y_pct", ascending=False, na_position="last")
         columns = [
             "scheme_name", "amc_name", "peer_group", "plan_type", "return_365d",
-            "return_1095d", "peer_1y_pct", "peer_3y_pct", "research_signal", "signal_reason",
+            "return_1095d", "peer_1y_pct", "peer_3y_pct",
+            "volatility_1y_pct", "drawdown_3y_pct",
+            "rolling_1y_positive_pct", "rolling_1y_worst_pct",
+            "risk_metric_status", "research_signal", "signal_reason",
         ]
         columns = [c for c in columns if c in candidates.columns]
         labels = {
             "scheme_name":"Scheme", "amc_name":"Fund house", "peer_group":"Category",
             "plan_type":"Plan", "return_365d":"1Y return %", "return_1095d":"3Y return %",
             "peer_1y_pct":"1Y peer percentile", "peer_3y_pct":"3Y peer percentile",
+            "volatility_1y_pct":"1Y volatility %", "drawdown_3y_pct":"3Y max drawdown %",
+            "rolling_1y_positive_pct":"Positive rolling 1Y windows %",
+            "rolling_1y_worst_pct":"Worst rolling 1Y return %",
+            "risk_metric_status":"Risk data status",
             "research_signal":"Research signal", "signal_reason":"Why it is flagged",
         }
         view = candidates[columns].rename(columns=labels)
@@ -204,10 +211,21 @@ def show():
             with st.container(border=True):
                 st.markdown(f"**{name}**")
                 st.caption(explanation)
+        if "risk_metric_status" in source.columns:
+            risk_ready = int(source["risk_metric_status"].eq("OK").sum())
+            st.caption(
+                f"Risk and consistency context is available for {risk_ready:,} of {len(source):,} schemes. "
+                "Blank measures mean the history or data quality did not meet the calculation rules."
+            )
+        else:
+            st.caption(
+                "This workbook predates the optional Risk_Consistency sheet. "
+                "The return-based screen still works; risk context will appear after the DataXL update is run."
+            )
         st.warning(
-            "V1 is an initial screen based on 1Y/3Y returns and category-relative percentiles. "
-            "It does not yet assess volatility, drawdowns, rolling-return consistency, expenses, "
-            "manager changes or personal suitability. Use it to decide what to research next—not what to buy."
+            "Research signals are still based on 1Y/3Y returns and category-relative percentiles. "
+            "Risk and consistency measures are supporting context only and do not yet change the signal. "
+            "Expenses, manager changes and personal suitability require separate trusted data."
         )
 
 show()
