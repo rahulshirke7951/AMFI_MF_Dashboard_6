@@ -1,0 +1,35 @@
+# Market Opportunities Dashboard — staged build
+
+## Purpose
+Build a private, personal research dashboard that helps identify mutual-fund categories and schemes that deserve attention. This is not a public investor platform and does not execute transactions.
+
+## Agreed application structure
+1. **Market Opportunities** — analyse the wider mutual-fund universe and identify where to focus research.
+2. **My Portfolio Health** — analyse only the user's own holdings and support hold / add / monitor / exit-review decisions.
+
+The first development stream is Market Opportunities. Portfolio Health remains a separate future stream.
+
+## Baby-step delivery plan
+1. Reuse and assess the existing `AMFI_MF_Dashboard_6` Streamlit project on a feature branch. Preserve all existing data and ranking repositories.
+2. Build Market Opportunities V1: category-level market strength, peer comparison, transparent research-priority flags, explanations and CSV export.
+3. Validate thresholds against actual output and historical behaviour; add risk and consistency measures where reliable data exists.
+4. Replace the legacy raw-workbook URL with the approved authenticated data-exchange method. Keep credentials in Streamlit secrets only.
+5. Build Portfolio Health separately with a private holdings input.
+
+## V1 signal definitions
+Peer groups use AMFI sub-category. Groups with fewer than five valid schemes do not receive percentile-based signals.
+
+- **Strong research candidate:** positive 1Y and 3Y returns and at least 75th percentile in both periods.
+- **Recent strength — monitor:** top-quartile 1Y performance without matching 3Y strength.
+- **Weak — low priority:** negative 1Y and 3Y returns and bottom-quartile 1Y performance.
+- **Below peers — monitor:** bottom-quartile 1Y performance.
+- **Mixed — further review:** none of the above.
+- **Insufficient history:** insufficient valid return or peer data.
+
+These are initial screening labels only, not investment recommendations. Validate before using them as decision rules.
+
+## Change control
+- Do not modify AMFI ingestion, historical databases, ranking-engine weights or production schedules as part of dashboard work.
+- Do not put personal holdings, API tokens or private credentials in the repository.
+- Keep market opportunity and portfolio analysis separate.
+- Make one small change at a time and validate before proceeding.
