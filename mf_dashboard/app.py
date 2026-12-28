@@ -240,6 +240,7 @@ st.sidebar.markdown("<div style='font-size:0.62rem;color:#94A3B8;letter-spacing:
 
 pages = {
     "🏠  Overview":           "pages/1_overview.py",
+    "🎯  Market Opportunities": "pages/7_market_opportunities.py",
     "📈  Short-Term Returns": "pages/2_short_term.py",
     "📊  Long-Term Returns":  "pages/3_long_term.py",
     "🔍  Scheme Screener":    "pages/4_screener.py",
