@@ -19,7 +19,8 @@ mf_dashboard/
 │   ├── 3_long_term.py            # 1Y / 2Y / 3Y / CAGR returns
 │   ├── 4_screener.py             # Advanced screener + scheme deep dive
 │   ├── 5_watchlist.py            # Multiple watchlists via JSON
-│   └── 6_audit.py                # Data freshness + stale schemes
+│   ├── 6_audit.py                # Data freshness + stale schemes
+│   └── 7_market_opportunities.py # Market-wide research shortlist
 └── watchlists/
     └── sample_watchlist.json     # Reference JSON format
 ```
@@ -37,9 +38,9 @@ streamlit run app.py
 
 ## ☁️ Deploy on Streamlit Cloud
 
-1. Push this folder to a GitHub repo
+1. Keep the `mf_dashboard/` folder in the repository
 2. Go to [share.streamlit.io](https://share.streamlit.io)
-3. New app → select repo → Main file: `app.py`
+3. New app → select repo and branch → Main file: `mf_dashboard/app.py`
 4. Deploy 🚀
 
 ---
