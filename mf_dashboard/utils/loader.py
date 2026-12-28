@@ -129,6 +129,26 @@ def load_excel(file) -> tuple[pd.DataFrame, pd.DataFrame]:
     xl       = pd.ExcelFile(file)
     df       = pd.read_excel(xl, sheet_name="Active_Analytics")
     df       = _enrich(df)
+    # Optional V2 sheet: older workbooks remain fully compatible.
+    if "Risk_Consistency" in xl.sheet_names and "scheme_code" in df.columns:
+        risk = pd.read_excel(xl, sheet_name="Risk_Consistency")
+        if "scheme_code" in risk.columns:
+            risk = risk.drop_duplicates("scheme_code", keep="last")
+            risk_columns = [
+                "scheme_code", "risk_data_start_date", "risk_data_end_date",
+                "weekly_return_observations", "volatility_1y_pct",
+                "drawdown_3y_pct", "rolling_1y_windows",
+                "rolling_1y_positive_pct", "rolling_1y_worst_pct",
+                "risk_metric_status",
+            ]
+            available = [col for col in risk_columns if col in risk.columns]
+            df = df.merge(risk[available], on="scheme_code", how="left")
+            for col in [
+                "volatility_1y_pct", "drawdown_3y_pct",
+                "rolling_1y_positive_pct", "rolling_1y_worst_pct",
+            ]:
+                if col in df.columns:
+                    df[col] = pd.to_numeric(df[col], errors="coerce")
     stale_df = pd.DataFrame()
     if "Full_Audit_Trail" in xl.sheet_names:
         audit    = pd.read_excel(xl, sheet_name="Full_Audit_Trail")
