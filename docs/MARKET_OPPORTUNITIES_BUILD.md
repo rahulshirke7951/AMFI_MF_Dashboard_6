@@ -33,3 +33,8 @@ These are initial screening labels only, not investment recommendations. Validat
 - Do not put personal holdings, API tokens or private credentials in the repository.
 - Keep market opportunity and portfolio analysis separate.
 - Make one small change at a time and validate before proceeding.
+
+
+## Privacy and deployment gate
+
+The current repository visibility is public. The Market Opportunities page uses market-wide mutual-fund data and does not require personal holdings. However, this project is intended as a personal research workbench. Before any deployment, confirm the app's access controls and hosting visibility. Do not add personal portfolio holdings, private exports, API tokens, or other secrets to this public repository. Portfolio Health must not be deployed here until a private access model is confirmed.
