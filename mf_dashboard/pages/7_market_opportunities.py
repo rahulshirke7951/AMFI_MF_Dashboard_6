@@ -15,7 +15,9 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 def peer_percentile(frame, value_col, group_col):
     counts = frame.groupby(group_col)[value_col].transform("count")
     ranks = frame.groupby(group_col)[value_col].rank(pct=True) * 100
-    return ranks.where(counts >= 5)
+    # Unknown/missing categories must never be compared as if they were peers.
+    known_group = frame[group_col].astype(str).str.strip().str.lower().ne("unknown category")
+    return ranks.where((counts >= 5) & known_group)
 
 def research_signal(row):
     p1, p3 = row.get("peer_1y_pct"), row.get("peer_3y_pct")
@@ -75,11 +77,18 @@ def show():
         st.warning("No schemes have both 1Y and 3Y return data after the current filters.")
         return
 
-    source["peer_group"] = source["cat_level_3"].fillna("Unknown").astype(str)
-    source["peer_group"] = source["peer_group"].replace({"": "Unknown", "NA": "Unknown"})
+    # Use the AMFI sub-category where available. If it is absent, fall back
+    # to the broader asset class; never percentile-rank unknown categories.
+    missing_category_values = {"", "na", "nan", "none", "null", "unknown"}
+    subcategory = source["cat_level_3"].fillna("").astype(str).str.strip()
+    subcategory_missing = subcategory.str.lower().isin(missing_category_values)
     if "cat_level_2" in source.columns:
-        fallback = source["cat_level_2"].fillna("Unknown").astype(str)
-        source["peer_group"] = source["peer_group"].where(source["peer_group"].ne("Unknown"), fallback)
+        asset_class = source["cat_level_2"].fillna("").astype(str).str.strip()
+        asset_class_missing = asset_class.str.lower().isin(missing_category_values)
+        source["peer_group"] = subcategory.where(~subcategory_missing, asset_class)
+        source.loc[subcategory_missing & asset_class_missing, "peer_group"] = "Unknown category"
+    else:
+        source["peer_group"] = subcategory.where(~subcategory_missing, "Unknown category")
 
     source["peer_1y_pct"] = peer_percentile(source, "return_365d", "peer_group")
     source["peer_3y_pct"] = peer_percentile(source, "return_1095d", "peer_group")
