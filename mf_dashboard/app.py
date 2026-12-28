@@ -262,7 +262,11 @@ src_mode = st.sidebar.radio(
 )
 
 if src_mode == "🔐 Google Drive":
-    drive_config = st.secrets.get("amfi_drive", {})
+    # Streamlit may have no secrets file configured yet; handle that cleanly.
+    try:
+        drive_config = st.secrets.get("amfi_drive", {})
+    except Exception:
+        drive_config = {}
     drive_endpoint = str(drive_config.get("web_app_url", "")).strip()
     drive_token = str(drive_config.get("token", "")).strip()
     if not drive_endpoint or not drive_token:
