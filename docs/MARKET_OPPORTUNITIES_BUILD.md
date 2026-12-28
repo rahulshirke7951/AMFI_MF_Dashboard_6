@@ -17,7 +17,7 @@ The first development stream is Market Opportunities. Portfolio Health remains a
 5. Build Portfolio Health separately with a private holdings input.
 
 ## V1 signal definitions
-Peer groups use AMFI sub-category. Groups with fewer than five valid schemes do not receive percentile-based signals.
+The page strictly screens Open Ended Growth schemes. Peer groups use AMFI sub-category; if a sub-category is missing, the broader AMFI asset class is used. Unknown categories are not percentile-ranked, and groups with fewer than five valid schemes do not receive percentile-based signals.
 
 - **Strong research candidate:** positive 1Y and 3Y returns and at least 75th percentile in both periods.
 - **Recent strength — monitor:** top-quartile 1Y performance without matching 3Y strength.
