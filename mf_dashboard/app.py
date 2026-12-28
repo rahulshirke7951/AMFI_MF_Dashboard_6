@@ -277,6 +277,18 @@ button[kind="primary"] {
 h1, h2, h3 { letter-spacing: -.35px; color: #172033; }
 [data-testid="stCaptionContainer"] { color: #718096 !important; }
 
+/* Keep the hero title legible against its dark gradient background. */
+.mf-header h1 { color: #FFFFFF !important; }
+.mf-header p { color: #D7E5F2 !important; }
+
+/* Keep the refreshed layout comfortable on narrower screens. */
+@media (max-width: 900px) {
+  .block-container { padding: 1rem 1rem 2rem !important; }
+  .mf-header { padding: 22px 20px !important; }
+  .mf-header h1 { font-size: 1.55rem !important; }
+}
+
+
 </style>
 """, unsafe_allow_html=True)
 
