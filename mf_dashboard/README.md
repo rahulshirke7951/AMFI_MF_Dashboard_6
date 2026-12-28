@@ -1,6 +1,6 @@
 # 📊 MF Intelligence Dashboard
 
-Institutional-grade Mutual Fund analytics · Streamlit · Dark theme
+Mutual Fund analytics · Streamlit · Modern light workspace
 
 ---
 
@@ -31,7 +31,7 @@ mf_dashboard/
 
 ```bash
 pip install -r requirements.txt
-streamlit run app.py
+streamlit run mf_dashboard/app.py
 ```
 
 ---
