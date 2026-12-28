@@ -51,14 +51,21 @@ def show():
         st.caption("No ranking or investment signal has been generated.")
         return
 
-    if "cat_level_1" in source.columns:
-        open_ended = source[source["cat_level_1"].astype(str).str.contains("Open Ended", case=False, na=False)]
-        if not open_ended.empty:
-            source = open_ended
-    if "option_type" in source.columns:
-        growth = source[source["option_type"].astype(str).str.lower().eq("growth")]
-        if not growth.empty:
-            source = growth
+    # Apply the intended universe strictly. Never fall back to a broader set:
+    # that could silently mix closed-ended or IDCW schemes into the shortlist.
+    if "cat_level_1" not in source.columns or "option_type" not in source.columns:
+        st.error("The workbook is missing scheme type fields needed to isolate Open Ended Growth schemes.")
+        st.caption("No market shortlist has been generated. Check the DataXL workbook fields.")
+        return
+
+    open_ended_mask = source["cat_level_1"].astype(str).str.contains(
+        "Open Ended", case=False, na=False
+    )
+    growth_mask = source["option_type"].astype(str).str.strip().str.lower().eq("growth")
+    source = source[open_ended_mask & growth_mask].copy()
+    if source.empty:
+        st.warning("No Open Ended Growth schemes were identified. No broader scheme universe has been substituted.")
+        return
 
     for col in ["return_365d", "return_1095d", "latest_nav"]:
         if col in source.columns:
